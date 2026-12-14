@@ -119,6 +119,7 @@ footer{flex:none;position:relative;background:var(--surface);border-top:1px soli
 .toast button{height:40px;padding:0 14px;border-radius:12px;font-size:14px;font-weight:600;color:var(--toastAccent);background:color-mix(in srgb,var(--toastInk) 10%,transparent)}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;z-index:10;animation:fade .2s both}
 .sheet{width:100%;max-width:520px;max-height:90dvh;overflow-y:auto;background:var(--surface);border-radius:28px 28px 0 0;padding:10px 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:16px;animation:up .38s var(--ease) both}
+.sheet>*{flex-shrink:0}
 .grab{width:40px;height:4px;border-radius:2px;background:var(--line);align-self:center;flex:none}
 .shead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .sheet h2{margin:0;font-size:18px}
@@ -132,7 +133,8 @@ footer{flex:none;position:relative;background:var(--surface);border-top:1px soli
 .stp{display:flex;align-items:center;gap:2px;background:var(--bg);border-radius:12px;padding:0 0 0 2px;position:relative}
 .stp.dragging{z-index:2;box-shadow:var(--shadow);background:var(--surface2)}
 .sheet .stp textarea.st{flex:1;min-width:0;width:auto;font-size:15px;line-height:1.35;padding:11px 6px;border:0;background:transparent;border-radius:8px;color:var(--ink);resize:none;field-sizing:content;min-height:44px;font-weight:400}
-.sheet .stp textarea.st:focus{background:var(--surface);box-shadow:0 0 0 1.5px var(--accent)}
+.sheet .stp textarea.st:focus{background:transparent;box-shadow:none}
+.stp:focus-within{background:var(--surface);box-shadow:inset 0 0 0 2px var(--accent)}
 .sheet .stp.done textarea.st{color:var(--muted);text-decoration:line-through}
 .sbox{width:22px;height:22px;border-radius:7px;border:2px solid var(--muted);display:grid;place-items:center}
 .stp.done .sbox{background:var(--done);border-color:var(--done);color:#fff}
