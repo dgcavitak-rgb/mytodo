@@ -136,6 +136,8 @@ footer{flex:none;position:relative;background:var(--surface);border-top:1px soli
 .sheet .stp.done textarea.st{color:var(--muted);text-decoration:line-through}
 .sbox{width:22px;height:22px;border-radius:7px;border:2px solid var(--muted);display:grid;place-items:center}
 .stp.done .sbox{background:var(--done);border-color:var(--done);color:#fff}
+.sfold{position:relative;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--fc) 14%,transparent)}
+.sfold select{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
 .handle{width:40px;height:44px;display:grid;place-items:center;color:var(--muted);touch-action:none;cursor:grab}
 .addstep{display:flex;gap:8px;align-items:center}
 .addstep input{flex:1}
@@ -258,7 +260,7 @@ const GEN=12,PAL={light:['#2563EB','#7C3AED','#0F766E','#C2410C','#BE185D','#4D7
 const KEY='kvtodo.v1',DONE_LIMIT=50,MAX_STEPS=20;
 const I={edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',check:'M5 12l5 5 9-10',x:'M6 6l12 12M18 6L6 18',cal:'M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 2v4M8 2v4M3 10h18',clock:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 6v6l4 2',flag:'M4 22V4M4 4h13l-2 4 2 4H4',link:'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0',plus:'M12 5v14M5 12h14',chev:'M9 6l6 6-6 6',sun:'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',moon:'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',down:'M6 9l6 6 6-6'};
 const DEF={v:2,seq:100,theme:'system',dcat:'sales',tasks:[],lastNotif:'',
-  cats:[{id:'sales',name:'Sales',icon:0},{id:'partner',name:'Partners',icon:1},{id:'buheads',name:'BU Heads',icon:6},{id:'team',name:'Internal team',icon:2},{id:'support',name:'Support',icon:3}],
+  cats:[{id:'sales',name:'Sales',icon:0},{id:'partner',name:'Partners',icon:1},{id:'buheads',name:'BU Heads',icon:6},{id:'team',name:'Internal team',icon:2},{id:'support',name:'Support',icon:3},{id:'oem',name:'OEM',icon:11}],oemAdded:true,
   templates:[{id:'t1',name:'Order to invoice',steps:['Follow up on credit','Follow up with backend process','Follow up with BU Head','Follow up with Director','Raise the invoice']}]};
 const $=s=>document.querySelector(s),app=$('#app'),list=$('#list'),input=$('#input');
 let S=load();
@@ -269,6 +271,7 @@ function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY));}catch(e)
   if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.cats))return JSON.parse(JSON.stringify(DEF));
   if(!d.v||d.v<2){d.tasks.forEach(t=>{if(t.pin){t.high=true;}delete t.pin;});d.templates=d.templates||JSON.parse(JSON.stringify(DEF.templates));if(!d.cats.some(c=>c.id==='buheads'))d.cats.splice(2,0,{id:'buheads',name:'BU Heads',icon:6});d.v=2;}
   d.tasks.forEach(t=>{t.steps=t.steps||[];if(t.due===undefined)t.due=null;if(t.time===undefined)t.time=null;t.high=!!t.high;});
+  if(!d.oemAdded){if(!d.cats.some(c=>c.id==='oem'||/^oem$/i.test(c.name)))d.cats.push({id:'oem',name:'OEM',icon:11});d.oemAdded=true;}
   d.templates=d.templates||[];d.seq=Math.max(d.seq||1,100);return d;}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('Could not save','Phone storage may be full');}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{});}catch(e){}
@@ -293,6 +296,8 @@ function ageLabel(t){const n=Math.round((startDay(Date.now())-startDay(t.created
 function fmtDone(ts){const n=Math.round((startDay(Date.now())-startDay(ts))/864e5);if(n<=0)return 'Today';if(n===1)return 'Yesterday';return new Date(ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'});}
 const find=id=>S.tasks.find(t=>t.id===+id);
 const nextStep=t=>t.steps.find(s=>!s.done);
+const stepCat=(t,s)=>(s&&s.cat&&S.cats.some(c=>c.id===s.cat))?s.cat:t.cat;
+const inFolder=(t,f)=>t.cat===f||(!t.done&&nextStep(t)&&stepCat(t,nextStep(t))===f);
 const stepCount=t=>({d:t.steps.filter(s=>s.done).length,n:t.steps.length});
 const URLRE=/https?:\/\/[^\s]+/i;
 function rank(t){const d=dueInfo(t);if(d&&d.kind==='late')return 0;if(d&&d.kind==='today')return 1;if(t.high)return 2;return 3;}
@@ -308,17 +313,18 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.t
 function ringHTML(t,c){const {d,n}=stepCount(t);if(!n)return `<span></span>`;const p=d/n,C=2*Math.PI*14;
   return `<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="16" cy="16" r="14" fill="none" stroke="${c.col}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(p*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 16 16)"/><text x="16" y="20" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)" font-family="Inter,sans-serif">${d}/${n}</text></svg>`;}
 function metaHTML(t,c){const d=dueInfo(t);return `<div class="meta">${svg(ICONS[c.icon],13,c.col)}<span class="cn">${esc(c.name)}</span>·${d?`<span class="due ${d.kind}">${esc(d.label)}</span>`:`<span class="due">${ageLabel(t)}</span>`}${t.high?'<span class="hi">High</span>':''}${t.url?svg(I.link,13,'var(--muted)',2):''}</div>`;}
+function nextHTML(t,ns){const sc=stepCat(t,ns);if(sc===t.cat)return `<span class="nextln">Next: ${esc(ns.text)}</span>`;const c=cat(sc);return `<span class="nextln" style="display:flex;align-items:center;gap:5px">Next:${svg(ICONS[c.icon],13,c.col)}<span style="color:${c.col}">${esc(c.name)}</span>· ${esc(ns.text)}</span>`;}
 function rowHTML(t){const c=cat(t.cat),ns=nextStep(t),{d,n}=stepCount(t);
   if(ui.confirm===t.id)return `<div class="wrap" data-wrap="${t.id}"><div class="confirm"><span>${d?`Finish the last ${n-d} of ${n} steps?`:`Finish all ${n} steps?`}</span><button class="yes" data-act="finishAll" data-id="${t.id}">Finish all</button><button class="no" data-act="cancelConfirm">Cancel</button></div></div>`;
   return `<div class="wrap${ui.fresh===t.id?' rise':''}" data-wrap="${t.id}"><div class="bg">${svg(I.check,18,'#fff',2.6)}Done</div>
 <div class="row" data-swipe="${t.id}" style="--c:${c.col}"><button class="ring" data-act="done" data-id="${t.id}" aria-label="${n?`${d} of ${n} steps done. Finish: `:'Mark done: '}${esc(t.text)}">${ringHTML(t,c)}</button>
-<button class="txt" data-act="open" data-id="${t.id}"><span class="t">${esc(t.text)}</span>${metaHTML(t,c)}${ns?`<span class="nextln">Next: ${esc(ns.text)}</span>`:''}</button><button class="small edit" data-act="open" data-id="${t.id}" aria-label="Edit: ${esc(t.text)}">${svg(I.edit,17,'currentColor',2)}</button></div></div>`;}
-function heroHTML(t){const c=cat(t.cat),d=dueInfo(t),ns=nextStep(t),{d:sd,n}=stepCount(t);
+<button class="txt" data-act="open" data-id="${t.id}"><span class="t">${esc(t.text)}</span>${metaHTML(t,c)}${ns?nextHTML(t,ns):''}</button><button class="small edit" data-act="open" data-id="${t.id}" aria-label="Edit: ${esc(t.text)}">${svg(I.edit,17,'currentColor',2)}</button></div></div>`;}
+function heroHTML(t){const c=cat(t.cat),d=dueInfo(t),ns0=nextStep(t),{d:sd,n:n0}=stepCount(t);const allDone=n0>0&&!ns0,n=allDone?0:n0,ns=ns0;
   return `<section class="hero" id="hero" data-id="${t.id}" aria-label="Next up">
 <div class="top"><span class="fpill" style="background:color-mix(in srgb,${c.col} 16%,transparent);color:${c.col}">${svg(ICONS[c.icon],14,c.col)}${esc(c.name)}</span><span class="due ${d?d.kind:''}">${d?esc(d.label):ageLabel(t)}</span>${t.high?'<span class="hi">High</span>':''}<span style="flex:1"></span>
 ${t.url?`<a class="small" style="margin:-8px 0" href="${esc(t.url)}" target="_blank" rel="noopener" aria-label="Open link">${svg(I.link,18,'currentColor',2)}</a>`:''}<button class="small edit" style="margin:-8px -8px -8px 0" data-act="open" data-id="${t.id}" aria-label="Edit task">${svg(I.edit,17,'currentColor',2)}</button></div>
-<div class="kicker">${n>1?`NEXT UP · STEP ${sd+1}/${n}`:'NEXT UP'}</div><button class="ttl" data-act="open" data-id="${t.id}">${esc(t.text)}</button>
-${n>1?`<div class="bar" aria-hidden="true"><i style="width:${Math.round(sd/n*100)}%"></i></div>`:''}${n?`<div class="hstep">${svg(I.chev,16,'currentColor',2.4)}<span>${esc(ns.text)}</span></div>`:''}
+<div class="kicker">${allDone?`NEXT UP · ALL STEPS DONE`:n>1?`NEXT UP · STEP ${sd+1}/${n}`:'NEXT UP'}</div><button class="ttl" data-act="open" data-id="${t.id}">${esc(t.text)}</button>
+${n>1?`<div class="bar" aria-hidden="true"><i style="width:${Math.round(sd/n*100)}%"></i></div>`:''}${n?`<div class="hstep">${(()=>{const sc=stepCat(t,ns);if(sc===t.cat)return svg(I.chev,16,'currentColor',2.4);const c=cat(sc);return `<span class="fpill" style="background:color-mix(in srgb,${c.col} 16%,transparent);color:${c.col};height:24px;flex:none">${svg(ICONS[c.icon],13,c.col)}${esc(c.name)}</span>`;})()}<span>${esc(ns.text)}</span></div>`:''}
 <div class="slider" id="slider"><div class="fill"></div><div class="lbl">${n&&sd<n-1?'Slide to finish this step  →':'Slide to mark done  →'}</div><div class="knob${ui.hinted?'':' hint'}" role="button" tabindex="0" aria-label="${n?'Finish step: '+esc(ns.text):'Mark done: '+esc(t.text)}">${svg(I.chev,20,'currentColor',2.6)}</div></div></section>`;}
 function render(){try{renderInner();}catch(e){console.error(e);list.hidden=false;list.innerHTML=`<div class="empty"><b>Something went wrong showing your tasks</b><span>${esc(e&&e.message||e)}</span><span>Your tasks are safe. Send a screenshot of this to fix it.</span></div>`;}}
 function renderInner(){applyTheme();
@@ -329,9 +335,9 @@ function renderInner(){applyTheme();
   if(ui.filter!=='all'&&!S.cats.some(c=>c.id===ui.filter))ui.filter='all';
   if(!S.cats.some(c=>c.id===S.dcat))S.dcat=S.cats[0]?S.cats[0].id:'general';
   $('#chips').innerHTML=(ui.todayOnly?`<button class="chip today" data-act="todayOff" aria-label="Show all dates">Today only ${svg(I.x,14,'currentColor',2.4)}</button>`:'')+
-    `<button class="chip plain${ui.filter==='all'?' on':''}" data-act="filter" data-cat="all">All</button>`+S.cats.map(c0=>{const c=cat(c0.id),n=openAll.filter(t=>t.cat===c.id).length;return `<button class="chip${ui.filter===c.id?' on':''}" data-act="filter" data-cat="${c.id}" data-long="${c.id}"><span class="dot" style="background:color-mix(in srgb,${c.col} 20%,transparent)">${svg(ICONS[c.icon],14,c.col)}</span>${esc(c.name)}<span class="n">${n}</span></button>`;}).join('');
+    `<button class="chip plain${ui.filter==='all'?' on':''}" data-act="filter" data-cat="all">All</button>`+S.cats.map(c0=>{const c=cat(c0.id),n=openAll.filter(t=>inFolder(t,c.id)).length;return `<button class="chip${ui.filter===c.id?' on':''}" data-act="filter" data-cat="${c.id}" data-long="${c.id}"><span class="dot" style="background:color-mix(in srgb,${c.col} 20%,transparent)">${svg(ICONS[c.icon],14,c.col)}</span>${esc(c.name)}<span class="n">${n}</span></button>`;}).join('');
   renderComposer();
-  const inF=t=>(ui.filter==='all'||t.cat===ui.filter)&&(!ui.todayOnly||(t.due&&dayDiff(t.due)<=0));
+  const inF=t=>(ui.filter==='all'||inFolder(t,ui.filter))&&(!ui.todayOnly||(t.due&&dayDiff(t.due)<=0));
   const open=S.tasks.filter(t=>!t.done&&inF(t)).sort(cmpUrgent),done=S.tasks.filter(t=>t.done&&(ui.filter==='all'||t.cat===ui.filter)).sort((a,b)=>b.doneAt-a.doneAt);
   let h='';
   if(open.length){const hero=open[0],rest=open.slice(1);h+=heroHTML(hero);
@@ -446,7 +452,7 @@ function openTask(id){ui.sheet=id;ui.tplOpen=false;ui.tplSave=false;openSheet(''
 function drawTask(focusAdd){const t=find(ui.sheet);if(!t){closeSheet();return;}const sh=$('#sheet');const st=sh?sh.scrollTop:0;const T=today(),TM=addDays(1);
   sh.innerHTML=`<div class="grab"></div><div class="shead"><h2>${t.done?'Done task':'Task'}</h2><button class="pillbtn" data-s="close">Close</button></div>
 <label><span class="lbl2">Task</span><textarea id="ttext" rows="2" maxlength="500">${esc(t.text)}</textarea></label>
-<div><span class="lbl2">Steps${t.steps.length?` · ${stepCount(t).d}/${t.steps.length}`:''}</span><div class="steps" id="steps">${t.steps.map((s,i)=>`<div class="stp${s.done?' done':''}" data-i="${i}"><button class="small" data-s="tick" data-i="${i}" aria-label="${s.done?'Untick':'Tick'} step: ${esc(s.text)}"><span class="sbox">${s.done?svg(I.check,13,'currentColor',3):''}</span></button><textarea class="st" rows="1" data-si="${i}" maxlength="200" enterkeyhint="done" aria-label="Step ${i+1}">${esc(s.text)}</textarea><span class="handle" data-h="${i}" aria-label="Drag to reorder">${svg(I.grip,18,'currentColor',3)}</span><button class="small" data-s="rm" data-i="${i}" aria-label="Remove step">${svg(I.x,15,'currentColor',2.2)}</button></div>`).join('')}</div>
+<div><span class="lbl2">Steps${t.steps.length?` · ${stepCount(t).d}/${t.steps.length}`:''}</span><div class="steps" id="steps">${t.steps.map((s,i)=>`<div class="stp${s.done?' done':''}" data-i="${i}"><button class="small" data-s="tick" data-i="${i}" aria-label="${s.done?'Untick':'Tick'} step: ${esc(s.text)}"><span class="sbox">${s.done?svg(I.check,13,'currentColor',3):''}</span></button>${(()=>{const sc=stepCat(t,s),c=cat(sc);return `<label class="sfold" style="--fc:${c.col}" title="Step folder">${svg(ICONS[c.icon],16,c.col)}<select data-sf="${i}" aria-label="Folder for step ${i+1}"><option value="">Same as task (${esc(cat(t.cat).name)})</option>${S.cats.map(x=>`<option value="${x.id}"${s.cat===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`;})()}<textarea class="st" rows="1" data-si="${i}" maxlength="200" enterkeyhint="done" aria-label="Step ${i+1}">${esc(s.text)}</textarea><span class="handle" data-h="${i}" aria-label="Drag to reorder">${svg(I.grip,18,'currentColor',3)}</span><button class="small" data-s="rm" data-i="${i}" aria-label="Remove step">${svg(I.x,15,'currentColor',2.2)}</button></div>`).join('')}</div>
 ${t.steps.length<MAX_STEPS?`<form class="addstep" id="addstep" style="margin-top:6px"><input type="text" id="stepin" enterkeyhint="next" placeholder="${t.steps.length?'Add next step':'Add a step, e.g. Follow up on credit'}" aria-label="Add a step"><button class="send" style="width:48px;height:48px;border-radius:14px" aria-label="Add step">${svg(I.plus,20,'currentColor',2.6)}</button></form>`:''}
 <div class="row2" style="margin-top:8px">${S.templates.length?`<button class="pillbtn${ui.tplOpen?' on':''}" data-s="tpl">Use template</button>`:''}${t.steps.length?`<button class="pillbtn${ui.tplSave?' on':''}" data-s="tplsave">Save as template</button>`:''}</div>
 ${ui.tplOpen?`<div class="row2" style="margin-top:8px">${S.templates.map(p=>`<span class="tpl"><button data-s="usetpl" data-t="${p.id}">${esc(p.name)} · ${p.steps.length}</button><button class="x" data-s="deltpl" data-t="${p.id}" aria-label="Delete template ${esc(p.name)}">${svg(I.x,13,'currentColor',2.4)}</button></span>`).join('')}</div>`:''}
@@ -470,7 +476,7 @@ ${t.url?`<a class="btn ghost btnlink" href="${esc(t.url)}" target="_blank" rel="
   sh.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s,i=+b.dataset.i;
     if(k==='close')closeSheet();
     else if(k==='tick'){t.steps[i].done=!t.steps[i].done;if(!t.done&&t.steps.length&&!nextStep(t)){save2();closeSheet();completeTask(t.id,{confetti:true});return;}save2();drawTask();}
-    else if(k==='rm'){t.steps.splice(i,1);save2();drawTask();}
+    else if(k==='rm'){t.steps.splice(i,1);if(!t.done&&t.steps.length&&!nextStep(t)){save2();closeSheet();completeTask(t.id,{confetti:true});return;}save2();drawTask();}
     else if(k==='tpl'){ui.tplOpen=!ui.tplOpen;ui.tplSave=false;drawTask();}
     else if(k==='tplsave'){ui.tplSave=!ui.tplSave;ui.tplOpen=false;drawTask();if(ui.tplSave)setTimeout(()=>{const x=$('#tplname');if(x)x.focus();},50);}
     else if(k==='usetpl'){const p=S.templates.find(x=>x.id===b.dataset.t);if(p){p.steps.forEach(s=>{if(t.steps.length<MAX_STEPS)t.steps.push({id:S.seq++,text:s,done:false});});ui.tplOpen=false;save2();drawTask();}}
@@ -479,6 +485,7 @@ ${t.url?`<a class="btn ghost btnlink" href="${esc(t.url)}" target="_blank" rel="
     else if(k==='due'){t.due=b.dataset.v||null;if(!t.due)t.time=null;save2();drawTask();}
     else if(k==='hi'){t.high=b.dataset.v==='1';save2();drawTask();}
     else if(k==='delete'){const before=snap(t);S.tasks=S.tasks.filter(x=>x.id!==t.id);save2();closeSheet();toast('Deleted',before.text,()=>restore(before));}};
+  sh.querySelectorAll('select[data-sf]').forEach(sel=>sel.addEventListener('change',e=>{const i=+e.target.dataset.sf;if(t.steps[i]){t.steps[i].cat=e.target.value||null;if(t.steps[i].cat===t.cat)t.steps[i].cat=null;save2();drawTask();}}));
   sh.querySelectorAll('textarea.st').forEach(inp=>{inp.addEventListener('input',e=>{const i=+e.target.dataset.si,v=e.target.value.trim();if(v&&t.steps[i]){t.steps[i].text=v.slice(0,200);save2();}});
     inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}});
     inp.addEventListener('blur',e=>{const i=+e.target.dataset.si;if(t.steps[i]&&!e.target.value.trim())e.target.value=t.steps[i].text;});});
@@ -588,7 +595,7 @@ const CODES=(()=>{const st={data:null,view:'ind',brand:'all',group:null,q:'',loa
     if(!d){$('#cview').innerHTML='';$('#cbrands').innerHTML='';L.innerHTML=st.loading?'<div class="empty"><span class="spin" style="color:var(--accent)"></span><span>Loading the master list…</span></div>':`<div class="empty"><b>Can't reach the SAP list</b><span>Connect to the internet and tap Refresh.</span></div>`;return;}
     const all=rows(),need=d.need||[],qt=st.q.trim(),q=norm(st.q),inB=r=>st.brand==='all'||r.brand===st.brand;
     $('#cview').innerHTML=[['ind','Individual'],['grp','Groups'],['need','Needs code · '+need.length]].map(([k,l])=>`<button data-c="view" data-v="${k}" class="${st.view===k?'on':''}">${l}</button>`).join('');
-    $('#cbrands').innerHTML=(st.group?`<button class="chip today" data-c="ungroup">${esc(st.group)} ${svg(I.x,14,'currentColor',2.4)}</button>`:'')+['all',...BR].map(b=>cbtn('chip plain'+(st.brand===b?' on':''),'brand',b,b==='all'?'All brands':esc(b))).join('');
+    $('#cbrands').innerHTML=st.group?`<button class="chip today" data-c="ungroup">${esc(st.group)} ${svg(I.x,14,'currentColor',2.4)}</button>`:'';$('#cbrands').hidden=!st.group;
     let h='';
     if(st.view==='ind'){const list=all.filter(r=>inB(r)&&(!st.group||r.g.name===st.group)&&(!q||r.n.includes(q)));
       const rk=r=>{const m=norm(r.model),c=norm(r.sap);return (m===q||c===q)?0:(m.startsWith(q)||c.startsWith(q))?1:2;};
