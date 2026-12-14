@@ -16,6 +16,7 @@
 [data-theme=light]{--bg:#F2F5FB;--surface:#fff;--surface2:#E9EEF6;--line:#DCE3EF;--ink:#111827;--muted:#5B6474;--accent:#2563EB;--accentInk:#fff;--accentSoft:#EAF0FE;--accentText:#1E3A8A;--hot:#C2410C;--hotSoft:#FFEDD5;--done:#16A34A;--toastBg:#111827;--toastInk:#fff;--toastAccent:#93C5FD;--chipOn:#111827;--chipOnInk:#fff;--shadow:0 1px 2px rgba(17,24,39,.06),0 10px 28px rgba(37,99,235,.10)}
 [data-theme=dark]{--bg:#0D0E11;--surface:#16181D;--surface2:#1C1F25;--line:#2A2D35;--ink:#F4F4F5;--muted:#A1A1AA;--accent:#B9A6FF;--accentInk:#0D0E11;--accentSoft:#262139;--accentText:#E4DCFF;--hot:#FDBA74;--hotSoft:#3A2614;--done:#15803D;--toastBg:#F4F4F5;--toastInk:#0D0E11;--toastAccent:#5B3FD9;--chipOn:#B9A6FF;--chipOnInk:#0D0E11;--shadow:0 1px 0 rgba(255,255,255,.03),0 10px 28px rgba(0,0,0,.35)}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
 body{font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
 button,a.btnlink{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;border:0;background:none;padding:0;transition:transform .15s,background .2s,color .2s,border-color .2s,opacity .2s;text-decoration:none}
@@ -98,7 +99,7 @@ footer{flex:none;position:relative;background:var(--surface);border-top:1px soli
 .opt.hot.on{background:var(--hot);border-color:var(--hot);color:#fff}
 [data-theme=dark] .opt.hot.on{color:#1A0E05}
 .hiddenpick{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;left:0}
-.toast{position:absolute;left:12px;right:12px;bottom:calc(100% + 12px);background:var(--toastBg);color:var(--toastInk);border-radius:16px;padding:8px 8px 8px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 16px 40px rgba(0,0,0,.35);transform:translateY(20px);opacity:0;pointer-events:none;transition:transform .35s var(--spring),opacity .25s;z-index:5}
+.toast{position:absolute;left:12px;right:12px;bottom:var(--tb,160px);background:var(--toastBg);color:var(--toastInk);border-radius:16px;padding:8px 8px 8px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 16px 40px rgba(0,0,0,.35);transform:translateY(20px);opacity:0;pointer-events:none;transition:transform .35s var(--spring),opacity .25s;z-index:5}
 .toast.show{transform:none;opacity:1;pointer-events:auto}
 .toast .ok{width:26px;height:26px;border-radius:13px;background:#22C55E;display:grid;place-items:center;flex:none;color:#fff}
 .toast .msg{flex:1;min-width:0}.toast .msg b{display:block;font-size:14px}.toast .msg span{display:block;font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -145,6 +146,49 @@ a.btn.off{opacity:.4;pointer-events:none}
 .seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
 .note{font-size:12px;color:var(--muted);line-height:1.5}
 .cf{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:20;animation:cf .9s cubic-bezier(.2,.7,.3,1) forwards}
+.tabs{display:flex;gap:4px;margin:4px 20px 2px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;flex:none}
+.tabs button{flex:1;height:40px;border-radius:10px;font-size:14px;font-weight:600;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px}
+.tabs button.on{background:var(--chipOn);color:var(--chipOnInk)}
+#codes{flex:1;min-height:0;display:flex;flex-direction:column}
+#codes[hidden]{display:none}
+.cbar{padding:10px 16px 8px;display:flex;flex-direction:column;gap:10px;flex:none}
+.cbar .field{height:54px;flex:none}
+.cbar input[type=search]::-webkit-search-cancel-button{display:none}
+.cmeta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:0 4px}
+.cmeta span{flex:1}
+.clist{flex:1;overflow-y:auto;padding:2px 16px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;gap:8px}
+.ccard{background:var(--surface);border-radius:18px;padding:12px 12px 12px 14px;display:flex;flex-direction:column;gap:8px;animation:rise .3s var(--ease) both;flex:none}
+.ccard .top{display:flex;align-items:flex-start;gap:10px}
+.ccard .mdl{flex:1;min-width:0;font-size:16px;font-weight:600;line-height:1.3;word-break:break-word;padding-top:2px}
+.code{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:12px;background:var(--accentSoft);color:var(--accentText);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px;font-weight:700;letter-spacing:.3px;flex:none}
+.code.copied{background:var(--done);color:#fff}
+.cdesc{font-size:12px;color:var(--muted);line-height:1.4;word-break:break-word}
+.pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;background:var(--surface2);font-size:11px;font-weight:600;color:var(--muted)}
+.pill.kind{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accentText)}
+.pill.need{background:var(--hotSoft);color:var(--hot)}
+.ccard .acts{display:flex;gap:8px}
+.ccard .acts button{height:36px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.gcard{background:var(--surface);border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px;text-align:left;width:100%;animation:rise .3s var(--ease) both;flex:none}
+.gcard .gn{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.gcard b{font-size:15px}.gcard .cnt{font-size:22px;font-weight:700;color:var(--accent)}
+.req{font-size:12px;color:var(--muted);white-space:pre-line;line-height:1.5;background:var(--bg);border-radius:10px;padding:8px 10px}
+.hl{background:color-mix(in srgb,var(--accent) 30%,transparent);color:inherit;border-radius:3px}
+#login{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+#login[hidden]{display:none}
+.lbox{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px;animation:pop .5s var(--spring) both}
+.lbox img{width:72px;height:72px;border-radius:20px;align-self:flex-start}
+.lbox h2{margin:6px 0 0;font-size:28px;letter-spacing:-.5px}
+.lbox p{margin:0;color:var(--muted);font-size:15px}
+.lbox label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.lbox input{height:52px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font-size:16px;background:var(--surface);width:100%}
+.lbox input:focus{border-color:var(--accent)}
+.pw{position:relative;display:block}.pw input{padding-right:52px}.pw button{position:absolute;right:4px;top:4px;width:44px;height:44px;display:grid;place-items:center;color:var(--muted)}
+.lerr{color:#DC2626;font-size:14px;min-height:20px;font-weight:500}
+[data-theme=dark] .lerr{color:#F87171}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#ptr{height:0;overflow:hidden;display:grid;place-items:center;color:var(--muted);font-size:12px;flex:none}
 @keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 @keyframes pop{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:none}}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
@@ -163,10 +207,20 @@ a.btn.off{opacity:.4;pointer-events:none}
 <button class="iconbtn" id="themeBtn" aria-label="Switch theme"></button>
 <button class="iconbtn" id="menuBtn" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
 </header>
+<div class="tabs" role="tablist"><button role="tab" data-tab="tasks" class="on" aria-selected="true">Tasks</button><button role="tab" data-tab="codes" aria-selected="false">SAP codes</button></div>
 <nav class="chips scroll" id="chips" aria-label="Filter by folder"></nav>
 <main class="scroll" id="list"></main>
+<section id="codes" hidden>
+<div class="cbar">
+<form class="field" id="cfield" onsubmit="return false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="color:var(--muted)"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3"/></svg><input id="cq" type="search" enterkeyhint="search" placeholder="Model or SAP code, e.g. xt2145" aria-label="Search SAP codes" autocomplete="off" spellcheck="false"><button type="button" class="mic" id="cclear" aria-label="Clear search" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" class="mic" id="cmic" aria-label="Speak a model"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></button></form>
+<div class="seg" id="cview"></div>
+<div class="chips scroll" id="cbrands" style="padding:0"></div>
+<div class="cmeta"><span id="cinfo">Loading…</span><button class="pillbtn" id="crefresh" style="height:32px">Refresh</button></div>
+</div>
+<div id="ptr">Release to refresh</div>
+<div class="clist scroll" id="clist"></div>
+</section>
 <footer>
-<div class="toast" id="toast" role="status"><span class="ok"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><div class="msg"><b id="toastTitle">Done!</b><span id="toastText"></span></div><button id="toastUndo">Undo</button></div>
 <div class="cchips scroll" id="cchips" aria-label="Folder for new task"></div>
 <form class="composer" id="composer" autocomplete="off">
 <label class="field" id="field"><span id="fieldIcon"></span><input id="input" type="text" enterkeyhint="send" placeholder="New task" aria-label="New task"><button type="button" class="mic" id="micBtn" aria-label="Speak a task"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></button></label>
@@ -175,8 +229,14 @@ a.btn.off{opacity:.4;pointer-events:none}
 <div class="opts scroll" id="opts"></div>
 <input type="date" id="pickDate" class="hiddenpick" tabindex="-1" aria-hidden="true"><input type="time" id="pickTime" class="hiddenpick" tabindex="-1" aria-hidden="true">
 </footer>
+<div class="toast" id="toast" role="status"><span class="ok"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><div class="msg"><b id="toastTitle">Done!</b><span id="toastText"></span></div><button id="toastUndo">Undo</button></div>
 </div>
 <div id="sheetRoot"></div>
+<div id="login" hidden><form class="lbox" id="lform"><img src="icon-192.png" alt=""><h2>Cavitak To-Do</h2><p>Sign in with your Kavitech One account to continue.</p>
+<label>Email<input id="lemail" type="email" autocomplete="username" inputmode="email" required></label>
+<label>Password<span class="pw"><input id="lpass" type="password" autocomplete="current-password" required><button type="button" id="lshow" aria-label="Show password"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg></button></span></label>
+<div class="lerr" id="lerr" role="alert"></div>
+<button class="btn" id="lbtn" type="submit">Sign in</button></form></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 <script>
 'use strict';{
@@ -269,7 +329,7 @@ function render(){applyTheme();
   else h+=`<div class="empty">${svg('M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M7 12l3.5 3.5L17 9',40,'var(--done)',2)}<b>${ui.todayOnly?'Nothing due today':ui.filter==='all'?'All clear':'Nothing in '+esc(cat(ui.filter).name)}</b><span>Type or speak the next thing below.</span></div>`;
   if(done.length){h+=`<button class="glabel" data-act="toggleDone" aria-expanded="${ui.showDone}">DONE · ${done.length}${svg(I.down,14,'currentColor',2.4).replace('<svg','<svg style="transform:rotate('+(ui.showDone?0:-90)+'deg);transition:transform .25s"')}</button>`;
     if(ui.showDone)h+=done.map(t=>{const c=cat(t.cat),{n}=stepCount(t);return `<div class="drow"><button class="small" data-act="reopen" data-id="${t.id}" aria-label="Mark not done: ${esc(t.text)}"><span class="tick">${svg(I.check,13,'#fff',3)}</span></button><div class="txt" style="padding:4px 0"><div class="t">${esc(t.text)}</div><div class="meta"><span class="cn">${esc(c.name)}</span>·<span>${fmtDone(t.doneAt)}</span>${n?`<span>· ${n} steps</span>`:''}</div></div><button class="small" data-act="del" data-id="${t.id}" aria-label="Delete: ${esc(t.text)}">${svg(I.x,16,'currentColor',2.2)}</button></div>`;}).join('');}
-  list.innerHTML=h;bindSlider();
+  list.innerHTML=h;bindSlider();placeToast();
   if(ui.fresh){const el=list.querySelector(`[data-wrap="${ui.fresh}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});else list.scrollTo({top:0,behavior:'smooth'});ui.fresh=null;}}
 function renderComposer(){
   $('#cchips').innerHTML=S.cats.map(c0=>{const c=cat(c0.id);return `<button class="cchip${S.dcat===c.id?' sel':''}" data-act="choose" data-cat="${c.id}" data-long="${c.id}" aria-pressed="${S.dcat===c.id}">${svg(ICONS[c.icon],15,c.col)}${esc(c.name)}</button>`;}).join('')+`<button class="cchip add" data-act="newcat">+ Folder</button>`;
@@ -425,42 +485,142 @@ function menuSheet(){const nOk=('Notification' in window),perm=nOk?Notification.
   const sh=openSheet(`<div class="grab"></div><div class="shead"><h2>Settings</h2><button class="pillbtn" id="mclose">Close</button></div>
 <div><span class="lbl2">Theme</span><div class="seg" id="seg">${['system','light','dark'].map(t=>`<button data-t="${t}" class="${S.theme===t?'on':''}">${t==='system'?'Auto':t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div></div>
 <div><span class="lbl2">Daily due alert</span><button class="btn ghost" id="notif" ${perm==='granted'||perm==='denied'||!nOk?'disabled':''}>${svg(I.bell,18,'currentColor',2)}${perm==='granted'?'On — once a day when tasks are due':perm==='denied'?'Blocked in phone settings':!nOk?'Not supported here':'Turn on'}</button><div class="note" style="margin-top:6px">Shows "3 tasks due today" once a day when you open the app. For alerts at an exact time, use "Remind me" on a task.</div></div>
+<div><span class="lbl2">Account</span><div class="note" style="margin-bottom:8px">Signed in as <b>${esc(AUTH.email()||'—')}</b> (Kavitech One account)</div><button class="btn ghost" id="signout">Sign out</button></div>
 <div><span class="lbl2">Backup</span><div style="display:flex;flex-direction:column;gap:8px"><button class="btn ghost" id="exp">Download backup</button><button class="btn ghost" id="imp">Restore from backup</button></div><div class="note" style="margin-top:6px">Tasks, steps, folders and templates are saved on this phone. Download a backup now and then; restore it on a new phone.</div></div>`);
   sh.querySelector('#mclose').onclick=closeSheet;
   sh.querySelector('#seg').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;S.theme=b.dataset.t;save();render();sh.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.t===S.theme));};
   sh.querySelector('#notif').onclick=async()=>{try{const p=await Notification.requestPermission();if(p==='granted'){S.lastNotif='';save();maybeNotify();}}catch(_){}closeSheet();menuSheet();};
   sh.querySelector('#exp').onclick=()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cavitak-todo-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
-  sh.querySelector('#imp').onclick=()=>$('#importFile').click();}
+  sh.querySelector('#imp').onclick=()=>$('#importFile').click();
+  sh.querySelector('#signout').onclick=()=>{closeSheet();AUTH.signOut();};}
 $('#importFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.tasks)||!Array.isArray(d.cats))throw 0;localStorage.setItem(KEY,JSON.stringify(d));S=load();save();closeSheet();render();toast('Backup restored',S.tasks.length+' tasks');}catch(_){toast('Not a valid backup file','');}};
 
 /* ---------- dictation ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
-function startMic(){if(!SR){toast('Mic not available','Use the keyboard’s mic key');return;}if(rec){stopMic();return;}
-  const base=input.value.trim();rec=new SR();rec.lang='en-IN';rec.interimResults=true;rec.continuous=false;
-  $('#field').classList.add('listening');ui.listening=true;input.placeholder='Listening…';
-  rec.onresult=e=>{let s='';for(let i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;input.value=(base?base+' ':'')+s.trim();};
+function startMic(inp,fld){inp=inp||input;fld=fld||$('#field');if(!SR){toast('Mic not available','Use the keyboard’s mic key');return;}if(rec){stopMic();return;}
+  const base=inp===input?inp.value.trim():'',ph=inp.placeholder;rec=new SR();rec.lang='en-IN';rec.interimResults=true;rec.continuous=false;
+  fld.classList.add('listening');ui.listening=true;inp.placeholder='Listening…';
+  rec.onresult=e=>{let s='';for(let i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;inp.value=(base?base+' ':'')+s.trim();if(inp!==input)inp.dispatchEvent(new Event('input'));};
   rec.onerror=e=>{const m={'not-allowed':'Microphone permission is off','service-not-allowed':'Microphone permission is off','network':'No internet for voice','no-speech':'Didn’t catch that'}[e.error];toast(m||'Mic not available','Use the keyboard’s mic key');};
-  rec.onend=()=>{rec=null;ui.listening=false;$('#field').classList.remove('listening');renderComposer();input.focus();};
-  try{rec.start();}catch(_){rec=null;ui.listening=false;$('#field').classList.remove('listening');toast('Mic not available','Use the keyboard’s mic key');}}
+  rec.onend=()=>{rec=null;ui.listening=false;fld.classList.remove('listening');inp.placeholder=ph;if(inp===input)renderComposer();inp.focus();};
+  try{rec.start();}catch(_){rec=null;ui.listening=false;fld.classList.remove('listening');inp.placeholder=ph;toast('Mic not available','Use the keyboard’s mic key');}}
 function stopMic(){if(rec){try{rec.stop();}catch(_){}}}
-$('#micBtn').onclick=startMic;
+$('#micBtn').onclick=()=>startMic(input,$('#field'));
 
 /* ---------- daily notification ---------- */
 function maybeNotify(){try{if(!('Notification' in window)||Notification.permission!=='granted'||S.lastNotif===today())return;
   const n=S.tasks.filter(t=>!t.done&&t.due&&dayDiff(t.due)<=0).length;if(!n)return;const title=n+(n===1?' task':' tasks')+' due today',opt={body:'Open Cavitak To-Do to clear them.',icon:'icon-192.png',badge:'icon-192.png',tag:'due-today'};
   S.lastNotif=today();save();if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(title,opt));else new Notification(title,opt);}catch(_){}}
 
+/* ---------- tabs ---------- */
+function placeToast(){const f=document.querySelector('footer');app.style.setProperty('--tb',(ui.tab==='codes'?16:(f.offsetHeight+12))+'px');}
+addEventListener('resize',placeToast);
+function setTab(t){ui.tab=t;document.querySelectorAll('.tabs [data-tab]').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
+  const codes=t==='codes';$('#codes').hidden=!codes;list.hidden=codes;$('#chips').hidden=codes;document.querySelector('footer').hidden=codes;hideToast();placeToast();
+  if(codes){CODES.open();}else{render();}}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b&&b.dataset.tab!==ui.tab)setTab(b.dataset.tab);});
+
+/* ---------- auth (Supabase, same account as Kavitech One) ---------- */
+const SB_URL='https://yhzecukifwnlgowmgkrc.supabase.co',SB_KEY='sb_publishable_Rex8QiypJkVmJz2r7UPGtg_3-l1yy1u',SKEY='cavitak.session',CKEY='cavitak.codes';
+const AUTH=(()=>{let ses=null;try{ses=JSON.parse(localStorage.getItem(SKEY));}catch(_){}
+  const keep=j=>{ses={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),email:(j.user&&j.user.email)||(ses&&ses.email)||''};try{localStorage.setItem(SKEY,JSON.stringify(ses));}catch(_){}};
+  async function call(path,body){const r=await fetch(SB_URL+path,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,j};}
+  async function signIn(email,pw){const {ok,j}=await call('/auth/v1/token?grant_type=password',{email,password:pw});if(!ok)throw new Error(j.error_description||j.msg||j.message||'Sign-in failed');keep(j);}
+  let refreshing=null;
+  async function refresh(){if(!ses)throw Object.assign(new Error('signed out'),{auth:true});if(refreshing)return refreshing;
+    refreshing=(async()=>{const {ok,status,j}=await call('/auth/v1/token?grant_type=refresh_token',{refresh_token:ses.refresh_token});
+      if(!ok){if(status>=400&&status<500){clear();show();throw Object.assign(new Error('Session expired, sign in again'),{auth:true});}throw new Error('Network');}keep(j);})();
+    try{await refreshing;}finally{refreshing=null;}}
+  async function token(){if(!ses)throw Object.assign(new Error('signed out'),{auth:true});if(ses.expires_at-60<Date.now()/1000)await refresh();return ses.access_token;}
+  async function get(path){const tk=await token();let r=await fetch(SB_URL+path,{headers:{apikey:SB_KEY,Authorization:'Bearer '+tk}});
+    if(r.status===401){await refresh();r=await fetch(SB_URL+path,{headers:{apikey:SB_KEY,Authorization:'Bearer '+ses.access_token}});}
+    if(!r.ok)throw new Error('Server error '+r.status);return r.json();}
+  function clear(){const tk=ses&&ses.access_token;ses=null;try{localStorage.removeItem(SKEY);localStorage.removeItem(CKEY);}catch(_){}CODES.reset();
+    if(tk)fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+tk}}).catch(()=>{});}
+  function show(){$('#login').hidden=false;app.setAttribute('aria-hidden','true');setTimeout(()=>{const e=$('#lemail');(e.value?$('#lpass'):e).focus();},200);}
+  function hide(){$('#login').hidden=true;app.removeAttribute('aria-hidden');}
+  return {signed:()=>!!ses,email:()=>ses&&ses.email,signIn,get,show,hide,signOut(){clear();setTab('tasks');show();}};})();
+$('#lshow').onclick=()=>{const p=$('#lpass');p.type=p.type==='password'?'text':'password';};
+$('#lform').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lbtn'),err=$('#lerr');err.textContent='';b.disabled=true;b.innerHTML='<span class="spin"></span>Signing in…';
+  try{await AUTH.signIn($('#lemail').value.trim(),$('#lpass').value);$('#lpass').value='';AUTH.hide();setTab(ui.startTab||'tasks');ui.startTab=null;}
+  catch(x){err.textContent=/invalid/i.test(x.message)?'Wrong email or password.':/fetch|network/i.test(x.message)?'No internet. Connect and try again.':x.message;}
+  finally{b.disabled=false;b.textContent='Sign in';}});
+
+/* ---------- SAP code lookup ---------- */
+const CODES=(()=>{const st={data:null,view:'ind',brand:'all',group:null,q:'',loading:false,offline:false,err:null,recent:[]};
+  try{st.data=JSON.parse(localStorage.getItem(CKEY));}catch(_){}try{st.recent=JSON.parse(localStorage.getItem('cavitak.recent'))||[];}catch(_){}
+  const norm=x=>String(x||'').toLowerCase().replace(/[\s\-_./()]/g,'');
+  const BR=['BrightSign','tvONE','Green Hippo','Korbyt'];
+  function groupOf(r){const g=(st.data.groups||[]).find(g=>r.desc&&r.desc.toUpperCase().startsWith(g.group.toUpperCase()+'-'));
+    if(g)return {name:g.group,kind:g.kind==='accessory'?'Accessory':'Unit'};const name=(r.desc||'').split('-')[0].trim()||'Other';
+    const k=/ACCESSOR/i.test(name)?'Accessory':/SERVICE/i.test(name)?'Service':/SOFTWARE|SUBSCRIPTION/i.test(name)?'Software':/RATE|PRODUCTS/i.test(name)?'Finance':'Unit';return {name,kind:k};}
+  function rows(){return (st.data.rows||[]).map(r=>({...r,g:groupOf(r),n:norm(r.model)+'|'+norm(r.sap)+'|'+norm(r.desc)+'|'+norm(r.brand)}));}
+  async function load(){if(st.loading)return;st.loading=true;st.err=null;draw();
+    try{const j=await AUTH.get('/rest/v1/c1_code_link?select=rows,groups,need,updated_on&limit=1');
+      if(!j.length){st.err='noaccess';st.data=null;try{localStorage.removeItem(CKEY);}catch(_){}}else{st.data={...j[0],fetched:Date.now()};st.offline=false;try{localStorage.setItem(CKEY,JSON.stringify(st.data));}catch(_){}}}
+    catch(x){if(x.auth){st.loading=false;return;}st.offline=true;if(!st.data)st.err='offline';}
+    st.loading=false;draw();}
+  const hl=(text,q)=>{const t=esc(text);if(!q)return t;const raw=esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');try{return t.replace(new RegExp('('+raw+')','ig'),'<mark class="hl">$1</mark>');}catch(_){return t;}};
+  function info(){const d=st.data;if(!d)return st.loading?'Loading codes…':'';const up=d.updated_on?fmtDate(d.updated_on).replace('Today','today'):'';
+    return (st.offline?'Offline · saved list · ':'')+(d.rows||[]).length+' codes · updated '+(up||'—');}
+  const cbtn=(cls,c,v,inner,label)=>`<button class="${cls}" data-c="${c}" data-v="${esc(v)}"${label?` aria-label="${esc(label)}"`:''}>${inner}</button>`;
+  function draw(){if($('#codes').hidden)return;const d=st.data,L=$('#clist');$('#cinfo').textContent=info();$('#crefresh').innerHTML=st.loading?'<span class="spin" style="width:14px;height:14px"></span>':'Refresh';
+    $('#cclear').hidden=!st.q;
+    if(st.err==='noaccess'){$('#cview').innerHTML='';$('#cbrands').innerHTML='';L.innerHTML=`<div class="empty"><b>This account has no access</b><span>Only the Kavitech One owner account can read the SAP code list.</span><button class="btn ghost" data-c="signout" style="margin-top:8px">Sign out</button></div>`;return;}
+    if(!d){$('#cview').innerHTML='';$('#cbrands').innerHTML='';L.innerHTML=st.loading?'<div class="empty"><span class="spin" style="color:var(--accent)"></span><span>Loading the master list…</span></div>':`<div class="empty"><b>Can't reach the SAP list</b><span>Connect to the internet and tap Refresh.</span></div>`;return;}
+    const all=rows(),need=d.need||[],qt=st.q.trim(),q=norm(st.q),inB=r=>st.brand==='all'||r.brand===st.brand;
+    $('#cview').innerHTML=[['ind','Individual'],['grp','Groups'],['need','Needs code · '+need.length]].map(([k,l])=>`<button data-c="view" data-v="${k}" class="${st.view===k?'on':''}">${l}</button>`).join('');
+    $('#cbrands').innerHTML=(st.group?`<button class="chip today" data-c="ungroup">${esc(st.group)} ${svg(I.x,14,'currentColor',2.4)}</button>`:'')+['all',...BR].map(b=>cbtn('chip plain'+(st.brand===b?' on':''),'brand',b,b==='all'?'All brands':esc(b))).join('');
+    let h='';
+    if(st.view==='ind'){const list=all.filter(r=>inB(r)&&(!st.group||r.g.name===st.group)&&(!q||r.n.includes(q)));
+      const rk=r=>{const m=norm(r.model),c=norm(r.sap);return (m===q||c===q)?0:(m.startsWith(q)||c.startsWith(q))?1:2;};
+      list.sort((a,b)=>(q?rk(a)-rk(b):0)||a.model.localeCompare(b.model));
+      if(!q&&!st.group&&st.recent.length)h+=`<div class="glabel" style="padding-top:2px">RECENT</div><div class="pills" style="margin-bottom:4px">${st.recent.map(r=>cbtn('pillbtn','recent',r,esc(r))).join('')}</div><div class="glabel">ALL CODES</div>`;
+      if(!list.length){const nm=q?need.filter(n=>norm(n.model).includes(q)).length:0;h+=`<div class="empty"><b>No code for "${esc(qt)}"</b><span>${nm?nm+(nm>1?' matching items are':' matching item is')+' waiting for a code.':'Check the spelling, or look in Needs code.'}</span><button class="btn ghost" data-c="view" data-v="need" style="margin-top:8px">Check Needs code</button></div>`;}
+      else if(q)h+=`<div class="glabel" style="padding-top:2px">${list.length} MATCH${list.length>1?'ES':''}</div>`;
+      h+=list.slice(0,150).map(r=>`<div class="ccard"><div class="top"><div class="mdl">${hl(r.model,qt)}</div>${cbtn('code','copy',r.sap,hl(r.sap,qt)+svg('M8 4h10a2 2 0 0 1 2 2v12M4 8h10a2 2 0 0 1 2 2v10H6a2 2 0 0 1-2-2z',16,'currentColor',2),'Copy SAP code '+r.sap)}</div>
+<div class="cdesc">${hl(r.desc,qt)}</div><div class="pills"><span class="pill">${esc(r.g.name)}</span><span class="pill kind">${r.g.kind}</span>${r.brand?`<span class="pill">${esc(r.brand)}</span>`:''}<span style="flex:1"></span>${cbtn('pillbtn','addtask',r.model+' – '+r.sap,svg(I.plus,14,'currentColor',2.4)+'Add to task')}</div></div>`).join('');}
+    else if(st.view==='grp'){const m=new Map();all.filter(inB).forEach(r=>{const k=r.g.name;if(!m.has(k))m.set(k,{name:k,kind:r.g.kind,brand:r.brand,n:0});m.get(k).n++;});
+      const gs=[...m.values()].filter(g=>!q||norm(g.name).includes(q)).sort((a,b)=>b.n-a.n);
+      h+=gs.length?gs.map(g=>cbtn('gcard','group',g.name,`<span class="gn"><b>${hl(g.name,qt)}</b><span class="pills"><span class="pill kind">${g.kind}</span>${g.brand?`<span class="pill">${esc(g.brand)}</span>`:''}</span></span><span class="cnt">${g.n}</span>${svg(I.chev,18,'var(--muted)',2.4)}`)).join(''):`<div class="empty"><b>No group matches</b></div>`;}
+    else{const ns=need.filter(n=>inB(n)&&(!q||norm(n.model+n.req).includes(q)));
+      h+=ns.length?ns.map(n=>`<div class="ccard"><div class="top"><div class="mdl">${hl(n.model,qt)}</div><span class="pill need">No SAP code yet</span></div><div class="req">${esc(n.req||'')}</div><div class="pills">${n.brand?`<span class="pill">${esc(n.brand)}</span>`:''}<span style="flex:1"></span>${cbtn('pillbtn','addtask','Request SAP code – '+n.model,svg(I.plus,14,'currentColor',2.4)+'Add to task')}</div></div>`).join(''):`<div class="empty"><b>Nothing waiting for a code</b></div>`;}
+    L.innerHTML=h;}
+  function remember(v){v=(v||'').trim();if(!v)return;st.recent=[v,...st.recent.filter(x=>x.toLowerCase()!==v.toLowerCase())].slice(0,8);try{localStorage.setItem('cavitak.recent',JSON.stringify(st.recent));}catch(_){}}
+  async function copy(v,btn){let ok=true;try{await navigator.clipboard.writeText(v);}catch(_){const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{ok=document.execCommand('copy');}catch(__){ok=false;}t.remove();}
+    btn.classList.add('copied');setTimeout(()=>btn.classList.remove('copied'),1200);toast(ok?v+' copied':'Copy blocked — long-press the code',ok?'':v);if(navigator.vibrate)navigator.vibrate(10);remember(st.q||v);}
+  $('#codes').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c,v=b.dataset.v;
+    if(k==='view'){st.view=v;if(v!=='ind')st.group=null;draw();}
+    else if(k==='brand'){st.brand=v;draw();}
+    else if(k==='group'){st.group=v;st.view='ind';st.q='';$('#cq').value='';draw();$('#clist').scrollTop=0;}
+    else if(k==='ungroup'){st.group=null;draw();}
+    else if(k==='recent'){st.q=v;$('#cq').value=v;draw();}
+    else if(k==='copy')copy(v,b);
+    else if(k==='addtask'){remember(st.q);setTab('tasks');input.value=v+' ';setTimeout(()=>{input.focus();input.setSelectionRange(input.value.length,input.value.length);},50);toast('Pick a folder, add details, press Enter','');}
+    else if(k==='signout')AUTH.signOut();});
+  let deb;$('#cq').addEventListener('input',e=>{st.q=e.target.value;clearTimeout(deb);deb=setTimeout(draw,60);$('#cclear').hidden=!st.q;});
+  $('#cq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();remember(st.q);e.target.blur();}});
+  $('#cclear').onclick=()=>{st.q='';$('#cq').value='';draw();$('#cq').focus();};
+  $('#cmic').onclick=()=>startMic($('#cq'),$('#cfield'));
+  $('#crefresh').onclick=()=>load();
+  (()=>{const L=$('#clist'),P=$('#ptr');let y0=null,d=0;L.addEventListener('touchstart',e=>{if(L.scrollTop<=0)y0=e.touches[0].clientY;},{passive:true});
+    L.addEventListener('touchmove',e=>{if(y0==null)return;d=Math.max(0,e.touches[0].clientY-y0);P.style.height=Math.min(56,d/2)+'px';P.textContent=d>110?'Release to refresh':'Pull to refresh';},{passive:true});
+    L.addEventListener('touchend',()=>{if(y0!=null&&d>110)load();y0=null;d=0;P.style.transition='height .2s';P.style.height='0';setTimeout(()=>P.style.transition='',220);});})();
+  return {open(){draw();if(!st.data||st.offline||Date.now()-(st.data.fetched||0)>60000)load();setTimeout(()=>{if(!st.q)$('#cq').focus();},120);},reset(){st.data=null;st.q='';st.group=null;st.err=null;st.offline=false;$('#cq').value='';},draw};})();
+
 /* ---------- entry: share-in + shortcuts ---------- */
 (function(){const p=new URLSearchParams(location.search);const parts=[p.get('title'),p.get('text'),p.get('url')].filter(Boolean);let clean=false;
   if(parts.length){input.value=parts.join(' ').replace(/\s+/g,' ').trim().slice(0,500);clean=true;setTimeout(()=>input.focus(),300);}
   if(p.get('new')){clean=true;setTimeout(()=>input.focus(),300);}
-  if(p.get('speak')){clean=true;setTimeout(startMic,400);}
+  if(p.get('speak')){clean=true;setTimeout(()=>startMic(input,$('#field')),400);}
+  if(p.get('view')==='codes'){clean=true;ui.startTab='codes';}
   if(p.get('view')==='today'){clean=true;ui.todayOnly=true;}
   if(clean)history.replaceState(null,'',location.pathname);})();
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!sw&&!$('#scrim')){render();maybeNotify();}});
-render();maybeNotify();
+ui.tab='tasks';render();maybeNotify();
+if(!AUTH.signed())AUTH.show();else if(ui.startTab){setTab(ui.startTab);ui.startTab=null;}
 window.__app={S:()=>S,ui};
 }
 </script>
