@@ -99,8 +99,12 @@ footer{flex:none;position:relative;background:var(--surface);border-top:1px soli
 .cchip.sel{border-color:var(--accent);background:var(--accentSoft)}
 .cchip.add{border-style:dashed;background:transparent;color:var(--accent)}
 .composer{display:flex;gap:8px;align-items:center}
-.field{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:52px;padding:0 4px 0 14px;border-radius:16px;background:var(--bg);border:1.5px solid var(--line);transition:border-color .2s,box-shadow .2s}
+.field{flex:1;min-width:0;display:flex;align-items:center;gap:4px;height:52px;padding:0 4px 0 4px;border-radius:16px;background:var(--bg);border:1.5px solid var(--line);transition:border-color .2s,box-shadow .2s}
 .field:focus-within{border-color:var(--accent)}
+.fpick{position:relative;height:44px;padding:0 6px 0 8px;border-radius:12px;display:flex;align-items:center;gap:2px;flex:none;background:color-mix(in srgb,var(--fc,#888) 14%,transparent)}
+.fpick::after{content:'';width:0;height:0;border:4px solid transparent;border-top-color:var(--muted);margin:4px 0 0 2px}
+.fpick select{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}
+.fpick:active{transform:scale(.94)}
 .field input{flex:1;min-width:0;border:0;background:transparent;font-size:16px;padding:0}
 .mic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--muted)}
 .field.listening{border-color:var(--hot);animation:listen 1.2s ease-in-out infinite}
@@ -238,9 +242,9 @@ a.btn.off{opacity:.4;pointer-events:none}
 <div class="clist scroll" id="clist"></div>
 </section>
 <footer>
-<div class="cchips scroll" id="cchips" aria-label="Folder for new task"></div>
+<div class="cchips scroll" id="cchips" hidden></div>
 <form class="composer" id="composer" autocomplete="off">
-<label class="field" id="field"><span id="fieldIcon"></span><input id="input" type="text" enterkeyhint="send" placeholder="New task" aria-label="New task"><button type="button" class="mic" id="micBtn" aria-label="Speak a task"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></button></label>
+<div class="field" id="field"><label class="fpick" id="fpick" title="Folder for new task"><span id="fieldIcon"></span><select id="fsel" aria-label="Folder for new task"></select></label><input id="input" type="text" enterkeyhint="send" placeholder="New task" aria-label="New task"><button type="button" class="mic" id="micBtn" aria-label="Speak a task"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></button></div>
 <button class="send" type="submit" aria-label="Add task"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </form>
 <div class="opts scroll" id="opts"></div>
@@ -355,7 +359,7 @@ function renderInner(){applyTheme();
   if(ui.fresh){const el=list.querySelector(`[data-wrap="${ui.fresh}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});else list.scrollTo({top:0,behavior:'smooth'});ui.fresh=null;}}
 function renderComposer(){
   $('#cchips').innerHTML=S.cats.map(c0=>{const c=cat(c0.id);return `<button class="cchip${S.dcat===c.id?' sel':''}" data-act="choose" data-cat="${c.id}" data-long="${c.id}" aria-pressed="${S.dcat===c.id}">${svg(ICONS[c.icon],15,c.col)}${esc(c.name)}</button>`;}).join('')+`<button class="cchip add" data-act="newcat">+ Folder</button>`;
-  const dc=cat(S.dcat);$('#fieldIcon').innerHTML=svg(ICONS[dc.icon],18,dc.col);if(!ui.listening)input.placeholder='New task in '+dc.name;
+  const dc=cat(S.dcat);$('#fieldIcon').innerHTML=svg(ICONS[dc.icon],20,dc.col);$('#fpick').style.setProperty('--fc',dc.col);$('#fsel').innerHTML=S.cats.map(c=>`<option value="${c.id}"${c.id===S.dcat?' selected':''}>${esc(c.name)}</option>`).join('')+'<option value="__new">+ New folder…</option>';if(!ui.listening)input.placeholder='New task in '+dc.name;
   const T=today(),TM=addDays(1),custom=ui.cDue&&ui.cDue!==T&&ui.cDue!==TM;
   $('#opts').innerHTML=`<button type="button" class="opt${ui.cDue===T?' on':''}" data-act="cdue" data-v="${T}">Today</button><button type="button" class="opt${ui.cDue===TM?' on':''}" data-act="cdue" data-v="${TM}">Tomorrow</button><button type="button" class="opt${custom?' on':''}" data-act="cdate">${svg(I.cal,14,'currentColor',2)}${custom?fmtDate(ui.cDue):'Date'}</button><button type="button" class="opt hot${ui.cHigh?' on':''}" data-act="chigh" aria-pressed="${ui.cHigh}">${svg(I.flag,14,'currentColor',2)}High</button>${ui.cDue?`<button type="button" class="opt${ui.cTime?' on':''}" data-act="ctime">${svg(I.clock,14,'currentColor',2)}${ui.cTime?fmtTime(ui.cTime):'Time'}</button>`:''}`;}
 
@@ -400,7 +404,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(act==='open')openTask(+id);
   else if(act==='reopen'){const t=find(id);const before=snap(t);t.done=false;delete t.doneAt;if(t.steps.length&&!nextStep(t))t.steps[t.steps.length-1].done=false;ui.fresh=t.id;save();render();toast('Moved back to to-do',t.text,()=>restore(before));}
   else if(act==='del'){const t=find(id);const before=snap(t);S.tasks=S.tasks.filter(x=>x.id!==+id);save();render();toast('Deleted',t.text,()=>restore(before));}
-  else if(act==='filter'){const c=b.dataset.cat;ui.filter=(c==='all'||ui.filter===c)?'all':c;render();}
+  else if(act==='filter'){const c=b.dataset.cat;ui.filter=(c==='all'||ui.filter===c)?'all':c;if(ui.filter!=='all'){S.dcat=ui.filter;save();}render();}
   else if(act==='todayOff'){ui.todayOnly=false;render();}
   else if(act==='choose'){S.dcat=b.dataset.cat;save();renderComposer();input.focus();}
   else if(act==='newcat')folderSheet(null);
@@ -410,6 +414,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(act==='ctime')pick('#pickTime',ui.cTime||'10:00',v=>{ui.cTime=v||null;renderComposer();});
   else if(act==='chigh'){ui.cHigh=!ui.cHigh;renderComposer();}});
 function pick(sel,val,cb){const el=$(sel);el.value=val;el.onchange=()=>cb(el.value);try{el.showPicker();}catch(_){el.focus();el.click();}}
+$('#fsel').addEventListener('change',e=>{const v=e.target.value;if(v==='__new'){renderComposer();folderSheet(null);return;}S.dcat=v;save();renderComposer();input.focus();});
 $('#composer').addEventListener('submit',e=>{e.preventDefault();stopMic();add(input.value);input.value='';input.focus();});
 $('#themeBtn').onclick=()=>{S.theme=isDark()?'light':'dark';save();render();};
 $('#menuBtn').onclick=menuSheet;
