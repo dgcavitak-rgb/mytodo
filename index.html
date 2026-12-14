@@ -597,8 +597,8 @@ const CODES=(()=>{const st={data:null,view:'ind',brand:'all',group:null,q:'',loa
       else if(q)h+=`<div class="glabel" style="padding-top:2px">${list.length} MATCH${list.length>1?'ES':''}</div>`;
       h+=list.slice(0,150).map(r=>`<div class="ccard"><div class="top"><div class="mdl">${hl(r.model,qt)}</div>${cbtn('code','copy',r.sap,hl(r.sap,qt)+svg('M8 4h10a2 2 0 0 1 2 2v12M4 8h10a2 2 0 0 1 2 2v10H6a2 2 0 0 1-2-2z',16,'currentColor',2),'Copy SAP code '+r.sap)}</div>
 <div class="cdesc">${hl(r.desc,qt)}</div><div class="pills"><span class="pill">${esc(r.g.name)}</span><span class="pill kind">${r.g.kind}</span>${r.brand?`<span class="pill">${esc(r.brand)}</span>`:''}<span style="flex:1"></span>${cbtn('pillbtn','addtask',r.model+' – '+r.sap,svg(I.plus,14,'currentColor',2.4)+'Add to task')}</div></div>`).join('');}
-    else if(st.view==='grp'){const m=new Map();all.filter(inB).forEach(r=>{const k=r.g.name;if(!m.has(k))m.set(k,{name:k,kind:r.g.kind,brand:r.brand,n:0});m.get(k).n++;});
-      const gs=[...m.values()].filter(g=>!q||norm(g.name).includes(q)).sort((a,b)=>b.n-a.n);
+    else if(st.view==='grp'){const m=new Map();all.filter(r=>inB(r)&&(!q||r.n.includes(q)||norm(r.g.name).includes(q))).forEach(r=>{const k=r.g.name;if(!m.has(k))m.set(k,{name:k,kind:r.g.kind,brand:r.brand,n:0});m.get(k).n++;});
+      const gs=[...m.values()].sort((a,b)=>b.n-a.n);if(q&&gs.length)h+=`<div class="glabel" style="padding-top:2px">GROUPS WITH "${esc(qt.toUpperCase())}"</div>`;
       h+=gs.length?gs.map(g=>cbtn('gcard','group',g.name,`<span class="gn"><b>${hl(g.name,qt)}</b><span class="pills"><span class="pill kind">${g.kind}</span>${g.brand?`<span class="pill">${esc(g.brand)}</span>`:''}</span></span><span class="cnt">${g.n}</span>${svg(I.chev,18,'var(--muted)',2.4)}`)).join(''):`<div class="empty"><b>No group matches</b></div>`;}
     else{const ns=need.filter(n=>inB(n)&&(!q||norm(n.model+n.req).includes(q)));
       h+=ns.length?ns.map(n=>`<div class="ccard"><div class="top"><div class="mdl">${hl(n.model,qt)}</div><span class="pill need">No SAP code yet</span></div><div class="req">${esc(n.req||'')}</div><div class="pills">${n.brand?`<span class="pill">${esc(n.brand)}</span>`:''}<span style="flex:1"></span>${cbtn('pillbtn','addtask','Request SAP code – '+n.model,svg(I.plus,14,'currentColor',2.4)+'Add to task')}</div></div>`).join(''):`<div class="empty"><b>Nothing waiting for a code</b></div>`;}
@@ -609,7 +609,7 @@ const CODES=(()=>{const st={data:null,view:'ind',brand:'all',group:null,q:'',loa
   $('#codes').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c,v=b.dataset.v;
     if(k==='view'){st.view=v;if(v!=='ind')st.group=null;draw();}
     else if(k==='brand'){st.brand=v;draw();}
-    else if(k==='group'){st.group=v;st.view='ind';st.q='';$('#cq').value='';draw();$('#clist').scrollTop=0;}
+    else if(k==='group'){st.group=v;st.view='ind';draw();$('#clist').scrollTop=0;}
     else if(k==='ungroup'){st.group=null;draw();}
     else if(k==='recent'){st.q=v;$('#cq').value=v;draw();}
     else if(k==='copy')copy(v,b);
