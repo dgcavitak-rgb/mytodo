@@ -66,7 +66,7 @@ main{flex:1;overflow-y:auto;padding:2px 16px 20px;display:flex;flex-direction:co
 .glabel.late{color:var(--hot)}
 .wrap{position:relative;border-radius:16px;overflow:hidden;background:var(--done);flex:none;transition:height .3s var(--ease),margin .3s var(--ease),opacity .3s}
 .wrap.rise{animation:drop .45s var(--spring) both}
-@keyframes drop{from{opacity:0;transform:translateY(-14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes drop{from{transform:translateY(-12px) scale(.97)}to{transform:none}}
 .wrap .bg{position:absolute;inset:0;display:flex;align-items:center;gap:8px;padding-left:18px;color:#fff;font-size:14px;font-weight:600;opacity:0}
 .row{position:relative;background:var(--surface);display:flex;align-items:center;gap:2px;padding:2px 2px 2px 2px;transition:background .15s;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .ring{width:44px;height:44px;display:grid;place-items:center;flex:none}
@@ -204,8 +204,8 @@ a.btn.off{opacity:.4;pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 #ptr{height:0;overflow:hidden;display:grid;place-items:center;color:var(--muted);font-size:12px;flex:none}
 @keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
-@keyframes pop{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:none}}
-@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{from{transform:scale(.97) translateY(8px)}to{transform:none}}
+@keyframes rise{from{transform:translateY(12px)}to{transform:none}}
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes check{from{transform:scale(0) rotate(-30deg)}to{transform:none}}
@@ -320,7 +320,8 @@ ${t.url?`<a class="small" style="margin:-8px 0" href="${esc(t.url)}" target="_bl
 <div class="kicker">${n>1?`NEXT UP · STEP ${sd+1}/${n}`:'NEXT UP'}</div><button class="ttl" data-act="open" data-id="${t.id}">${esc(t.text)}</button>
 ${n>1?`<div class="bar" aria-hidden="true"><i style="width:${Math.round(sd/n*100)}%"></i></div>`:''}${n?`<div class="hstep">${svg(I.chev,16,'currentColor',2.4)}<span>${esc(ns.text)}</span></div>`:''}
 <div class="slider" id="slider"><div class="fill"></div><div class="lbl">${n&&sd<n-1?'Slide to finish this step  →':'Slide to mark done  →'}</div><div class="knob${ui.hinted?'':' hint'}" role="button" tabindex="0" aria-label="${n?'Finish step: '+esc(ns.text):'Mark done: '+esc(t.text)}">${svg(I.chev,20,'currentColor',2.6)}</div></div></section>`;}
-function render(){applyTheme();
+function render(){try{renderInner();}catch(e){console.error(e);list.hidden=false;list.innerHTML=`<div class="empty"><b>Something went wrong showing your tasks</b><span>${esc(e&&e.message||e)}</span><span>Your tasks are safe. Send a screenshot of this to fix it.</span></div>`;}}
+function renderInner(){applyTheme();
   const openAll=S.tasks.filter(t=>!t.done),doneAll=S.tasks.filter(t=>t.done).length,dueNow=openAll.filter(t=>{const d=dueInfo(t);return d&&d.n<=0;}).length;
   $('#date').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
   $('#count').textContent=openAll.length+' open';$('#dueline').textContent=dueNow?' · '+dueNow+' due today'+(openAll.some(t=>{const d=dueInfo(t);return d&&d.n<0;})?' or late':''):'';
@@ -342,7 +343,7 @@ function render(){applyTheme();
   else h+=`<div class="empty">${svg('M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M7 12l3.5 3.5L17 9',40,'var(--done)',2)}<b>${ui.todayOnly?'Nothing due today':ui.filter==='all'?'All clear':'Nothing in '+esc(cat(ui.filter).name)}</b><span>Type or speak the next thing below.</span></div>`;
   if(done.length){h+=`<button class="glabel" data-act="toggleDone" aria-expanded="${ui.showDone}">DONE · ${done.length}${svg(I.down,14,'currentColor',2.4).replace('<svg','<svg style="transform:rotate('+(ui.showDone?0:-90)+'deg);transition:transform .25s"')}</button>`;
     if(ui.showDone)h+=done.map(t=>{const c=cat(t.cat),{n}=stepCount(t);return `<div class="drow"><button class="small" data-act="reopen" data-id="${t.id}" aria-label="Mark not done: ${esc(t.text)}"><span class="tick">${svg(I.check,13,'#fff',3)}</span></button><div class="txt" style="padding:4px 0"><div class="t">${esc(t.text)}</div><div class="meta"><span class="cn">${esc(c.name)}</span>·<span>${fmtDone(t.doneAt)}</span>${n?`<span>· ${n} steps</span>`:''}</div></div><button class="small" data-act="del" data-id="${t.id}" aria-label="Delete: ${esc(t.text)}">${svg(I.x,16,'currentColor',2.2)}</button></div>`;}).join('');}
-  list.innerHTML=h;bindSlider();placeToast();
+  list.innerHTML=h;if(ui.tab!=='codes')list.hidden=false;bindSlider();placeToast();
   if(ui.fresh){const el=list.querySelector(`[data-wrap="${ui.fresh}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});else list.scrollTo({top:0,behavior:'smooth'});ui.fresh=null;}}
 function renderComposer(){
   $('#cchips').innerHTML=S.cats.map(c0=>{const c=cat(c0.id);return `<button class="cchip${S.dcat===c.id?' sel':''}" data-act="choose" data-cat="${c.id}" data-long="${c.id}" aria-pressed="${S.dcat===c.id}">${svg(ICONS[c.icon],15,c.col)}${esc(c.name)}</button>`;}).join('')+`<button class="cchip add" data-act="newcat">+ Folder</button>`;
