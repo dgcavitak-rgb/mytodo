@@ -68,7 +68,7 @@ main{flex:1;overflow-y:auto;padding:2px 16px 20px;display:flex;flex-direction:co
 .wrap.rise{animation:drop .45s var(--spring) both}
 @keyframes drop{from{opacity:0;transform:translateY(-14px) scale(.97)}to{opacity:1;transform:none}}
 .wrap .bg{position:absolute;inset:0;display:flex;align-items:center;gap:8px;padding-left:18px;color:#fff;font-size:14px;font-weight:600;opacity:0}
-.row{position:relative;background:var(--surface);display:flex;align-items:center;gap:2px;padding:2px 10px 2px 2px;transition:background .15s;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.row{position:relative;background:var(--surface);display:flex;align-items:center;gap:2px;padding:2px 2px 2px 2px;transition:background .15s;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .ring{width:44px;height:44px;display:grid;place-items:center;flex:none}
 .ring>span{width:22px;height:22px;border-radius:11px;border:2px solid var(--c);transition:background .2s,transform .2s var(--spring);display:grid;place-items:center}
 .ring>span.ticking{background:var(--done);border-color:var(--done);transform:scale(1.15)}
@@ -83,6 +83,7 @@ main{flex:1;overflow-y:auto;padding:2px 16px 20px;display:flex;flex-direction:co
 .meta .cn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
 .nextln{font-size:12px;color:var(--accent);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .small{width:44px;height:44px;display:grid;place-items:center;flex:none;color:var(--muted)}
+.small.edit{border-radius:12px}.small.edit:active{background:var(--accentSoft);color:var(--accent)}
 .confirm{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;background:var(--surface);font-size:14px;font-weight:600}
 .confirm span{flex:1}
 .confirm button{height:40px;padding:0 12px;border-radius:12px;font-size:13px;font-weight:600}
@@ -130,8 +131,9 @@ footer{flex:none;position:relative;background:var(--surface);border-top:1px soli
 .steps{display:flex;flex-direction:column;gap:4px}
 .stp{display:flex;align-items:center;gap:2px;background:var(--bg);border-radius:12px;padding:0 0 0 2px;position:relative}
 .stp.dragging{z-index:2;box-shadow:var(--shadow);background:var(--surface2)}
-.stp .st{flex:1;min-width:0;font-size:15px;padding:10px 0;word-break:break-word}
-.stp.done .st{color:var(--muted);text-decoration:line-through}
+.sheet .stp textarea.st{flex:1;min-width:0;width:auto;font-size:15px;line-height:1.35;padding:11px 6px;border:0;background:transparent;border-radius:8px;color:var(--ink);resize:none;field-sizing:content;min-height:44px;font-weight:400}
+.sheet .stp textarea.st:focus{background:var(--surface);box-shadow:0 0 0 1.5px var(--accent)}
+.sheet .stp.done textarea.st{color:var(--muted);text-decoration:line-through}
 .sbox{width:22px;height:22px;border-radius:7px;border:2px solid var(--muted);display:grid;place-items:center}
 .stp.done .sbox{background:var(--done);border-color:var(--done);color:#fff}
 .handle{width:40px;height:44px;display:grid;place-items:center;color:var(--muted);touch-action:none;cursor:grab}
@@ -254,7 +256,7 @@ a.btn.off{opacity:.4;pointer-events:none}
 const ICONS=['M3 17l6-6 4 4 8-8M14 7h7v7','M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75','M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1','M3 18v-6a9 9 0 0 1 18 0v6M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z','M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z','M4 22V4M4 4h13l-2 4 2 4H4','M2 9a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2','M22 12h-4l-3 9L9 3l-3 9H2','M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z','M2 6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM22 6l-10 7L2 6','M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5','M1 3h15v13H1zM16 8h4l3 3v5h-7zM5.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M18.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5','M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20'];
 const GEN=12,PAL={light:['#2563EB','#7C3AED','#0F766E','#C2410C','#BE185D','#4D7C0F','#0369A1','#9333EA'],dark:['#8AB4FF','#C4B5FD','#5EEAD4','#FDBA74','#F9A8D4','#BEF264','#7DD3FC','#E9D5FF']};
 const KEY='kvtodo.v1',DONE_LIMIT=50,MAX_STEPS=20;
-const I={check:'M5 12l5 5 9-10',x:'M6 6l12 12M18 6L6 18',cal:'M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 2v4M8 2v4M3 10h18',clock:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 6v6l4 2',flag:'M4 22V4M4 4h13l-2 4 2 4H4',link:'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0',plus:'M12 5v14M5 12h14',chev:'M9 6l6 6-6 6',sun:'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',moon:'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',down:'M6 9l6 6 6-6'};
+const I={edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',check:'M5 12l5 5 9-10',x:'M6 6l12 12M18 6L6 18',cal:'M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 2v4M8 2v4M3 10h18',clock:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 6v6l4 2',flag:'M4 22V4M4 4h13l-2 4 2 4H4',link:'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0',plus:'M12 5v14M5 12h14',chev:'M9 6l6 6-6 6',sun:'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',moon:'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',down:'M6 9l6 6 6-6'};
 const DEF={v:2,seq:100,theme:'system',dcat:'sales',tasks:[],lastNotif:'',
   cats:[{id:'sales',name:'Sales',icon:0},{id:'partner',name:'Partners',icon:1},{id:'buheads',name:'BU Heads',icon:6},{id:'team',name:'Internal team',icon:2},{id:'support',name:'Support',icon:3}],
   templates:[{id:'t1',name:'Order to invoice',steps:['Follow up on credit','Follow up with backend process','Follow up with BU Head','Follow up with Director','Raise the invoice']}]};
@@ -310,11 +312,11 @@ function rowHTML(t){const c=cat(t.cat),ns=nextStep(t),{d,n}=stepCount(t);
   if(ui.confirm===t.id)return `<div class="wrap" data-wrap="${t.id}"><div class="confirm"><span>${d?`Finish the last ${n-d} of ${n} steps?`:`Finish all ${n} steps?`}</span><button class="yes" data-act="finishAll" data-id="${t.id}">Finish all</button><button class="no" data-act="cancelConfirm">Cancel</button></div></div>`;
   return `<div class="wrap${ui.fresh===t.id?' rise':''}" data-wrap="${t.id}"><div class="bg">${svg(I.check,18,'#fff',2.6)}Done</div>
 <div class="row" data-swipe="${t.id}" style="--c:${c.col}"><button class="ring" data-act="done" data-id="${t.id}" aria-label="${n?`${d} of ${n} steps done. Finish: `:'Mark done: '}${esc(t.text)}">${ringHTML(t,c)}</button>
-<button class="txt" data-act="open" data-id="${t.id}"><span class="t">${esc(t.text)}</span>${metaHTML(t,c)}${ns?`<span class="nextln">Next: ${esc(ns.text)}</span>`:''}</button></div></div>`;}
+<button class="txt" data-act="open" data-id="${t.id}"><span class="t">${esc(t.text)}</span>${metaHTML(t,c)}${ns?`<span class="nextln">Next: ${esc(ns.text)}</span>`:''}</button><button class="small edit" data-act="open" data-id="${t.id}" aria-label="Edit: ${esc(t.text)}">${svg(I.edit,17,'currentColor',2)}</button></div></div>`;}
 function heroHTML(t){const c=cat(t.cat),d=dueInfo(t),ns=nextStep(t),{d:sd,n}=stepCount(t);
   return `<section class="hero" id="hero" data-id="${t.id}" aria-label="Next up">
 <div class="top"><span class="fpill" style="background:color-mix(in srgb,${c.col} 16%,transparent);color:${c.col}">${svg(ICONS[c.icon],14,c.col)}${esc(c.name)}</span><span class="due ${d?d.kind:''}">${d?esc(d.label):ageLabel(t)}</span>${t.high?'<span class="hi">High</span>':''}<span style="flex:1"></span>
-${t.url?`<a class="small" style="margin:-8px 0" href="${esc(t.url)}" target="_blank" rel="noopener" aria-label="Open link">${svg(I.link,18,'currentColor',2)}</a>`:''}</div>
+${t.url?`<a class="small" style="margin:-8px 0" href="${esc(t.url)}" target="_blank" rel="noopener" aria-label="Open link">${svg(I.link,18,'currentColor',2)}</a>`:''}<button class="small edit" style="margin:-8px -8px -8px 0" data-act="open" data-id="${t.id}" aria-label="Edit task">${svg(I.edit,17,'currentColor',2)}</button></div>
 <div class="kicker">${n>1?`NEXT UP · STEP ${sd+1}/${n}`:'NEXT UP'}</div><button class="ttl" data-act="open" data-id="${t.id}">${esc(t.text)}</button>
 ${n>1?`<div class="bar" aria-hidden="true"><i style="width:${Math.round(sd/n*100)}%"></i></div>`:''}${n?`<div class="hstep">${svg(I.chev,16,'currentColor',2.4)}<span>${esc(ns.text)}</span></div>`:''}
 <div class="slider" id="slider"><div class="fill"></div><div class="lbl">${n&&sd<n-1?'Slide to finish this step  →':'Slide to mark done  →'}</div><div class="knob${ui.hinted?'':' hint'}" role="button" tabindex="0" aria-label="${n?'Finish step: '+esc(ns.text):'Mark done: '+esc(t.text)}">${svg(I.chev,20,'currentColor',2.6)}</div></div></section>`;}
@@ -414,9 +416,9 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-long],.ro
 let sw=null;
 list.addEventListener('pointerdown',e=>{const r=e.target.closest('.row');if(!r||ui.busy)return;sw={r,id:+r.dataset.swipe,x:e.clientX,y:e.clientY,lock:null,d:0,pid:e.pointerId};});
 list.addEventListener('pointermove',e=>{if(!sw||e.pointerId!==sw.pid)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
-  if(!sw.lock){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){sw.lock='h';try{sw.r.setPointerCapture(sw.pid);}catch(_){}}else if(Math.abs(dy)>8)sw.lock='v';}
+  if(!sw.lock){if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.3){sw.lock='h';try{sw.r.setPointerCapture(sw.pid);}catch(_){}}else if(Math.abs(dy)>10)sw.lock='v';}
   if(sw.lock!=='h')return;sw.d=Math.max(0,dx);sw.r.style.transition='none';sw.r.style.transform=`translateX(${sw.d}px)`;sw.r.parentElement.querySelector('.bg').style.opacity=Math.min(1,sw.d/120);});
-function endSwipe(){if(!sw)return;const s=sw;sw=null;if(s.lock!=='h')return;suppress=true;setTimeout(()=>suppress=false,60);
+function endSwipe(){if(!sw)return;const s=sw;sw=null;if(s.lock!=='h')return;if(s.d>12){suppress=true;setTimeout(()=>suppress=false,60);}
   const back=()=>{s.r.style.transition='transform .45s var(--spring)';s.r.style.transform='';s.r.parentElement.querySelector('.bg').style.opacity=0;};
   if(s.d>120){const t=find(s.id);if(t&&t.steps.some(x=>!x.done)){back();setTimeout(()=>finishRequest(s.id),200);}else animateOut(s.id);}else back();}
 list.addEventListener('pointerup',endSwipe);list.addEventListener('pointercancel',endSwipe);
@@ -443,7 +445,7 @@ function openTask(id){ui.sheet=id;ui.tplOpen=false;ui.tplSave=false;openSheet(''
 function drawTask(focusAdd){const t=find(ui.sheet);if(!t){closeSheet();return;}const sh=$('#sheet');const st=sh?sh.scrollTop:0;const T=today(),TM=addDays(1);
   sh.innerHTML=`<div class="grab"></div><div class="shead"><h2>${t.done?'Done task':'Task'}</h2><button class="pillbtn" data-s="close">Close</button></div>
 <label><span class="lbl2">Task</span><textarea id="ttext" rows="2" maxlength="500">${esc(t.text)}</textarea></label>
-<div><span class="lbl2">Steps${t.steps.length?` · ${stepCount(t).d}/${t.steps.length}`:''}</span><div class="steps" id="steps">${t.steps.map((s,i)=>`<div class="stp${s.done?' done':''}" data-i="${i}"><button class="small" data-s="tick" data-i="${i}" aria-label="${s.done?'Untick':'Tick'} step: ${esc(s.text)}"><span class="sbox">${s.done?svg(I.check,13,'currentColor',3):''}</span></button><span class="st">${esc(s.text)}</span><span class="handle" data-h="${i}" aria-label="Drag to reorder">${svg(I.grip,18,'currentColor',3)}</span><button class="small" data-s="rm" data-i="${i}" aria-label="Remove step">${svg(I.x,15,'currentColor',2.2)}</button></div>`).join('')}</div>
+<div><span class="lbl2">Steps${t.steps.length?` · ${stepCount(t).d}/${t.steps.length}`:''}</span><div class="steps" id="steps">${t.steps.map((s,i)=>`<div class="stp${s.done?' done':''}" data-i="${i}"><button class="small" data-s="tick" data-i="${i}" aria-label="${s.done?'Untick':'Tick'} step: ${esc(s.text)}"><span class="sbox">${s.done?svg(I.check,13,'currentColor',3):''}</span></button><textarea class="st" rows="1" data-si="${i}" maxlength="200" enterkeyhint="done" aria-label="Step ${i+1}">${esc(s.text)}</textarea><span class="handle" data-h="${i}" aria-label="Drag to reorder">${svg(I.grip,18,'currentColor',3)}</span><button class="small" data-s="rm" data-i="${i}" aria-label="Remove step">${svg(I.x,15,'currentColor',2.2)}</button></div>`).join('')}</div>
 ${t.steps.length<MAX_STEPS?`<form class="addstep" id="addstep" style="margin-top:6px"><input type="text" id="stepin" enterkeyhint="next" placeholder="${t.steps.length?'Add next step':'Add a step, e.g. Follow up on credit'}" aria-label="Add a step"><button class="send" style="width:48px;height:48px;border-radius:14px" aria-label="Add step">${svg(I.plus,20,'currentColor',2.6)}</button></form>`:''}
 <div class="row2" style="margin-top:8px">${S.templates.length?`<button class="pillbtn${ui.tplOpen?' on':''}" data-s="tpl">Use template</button>`:''}${t.steps.length?`<button class="pillbtn${ui.tplSave?' on':''}" data-s="tplsave">Save as template</button>`:''}</div>
 ${ui.tplOpen?`<div class="row2" style="margin-top:8px">${S.templates.map(p=>`<span class="tpl"><button data-s="usetpl" data-t="${p.id}">${esc(p.name)} · ${p.steps.length}</button><button class="x" data-s="deltpl" data-t="${p.id}" aria-label="Delete template ${esc(p.name)}">${svg(I.x,13,'currentColor',2.4)}</button></span>`).join('')}</div>`:''}
@@ -458,6 +460,7 @@ ${t.url?`<a class="btn ghost btnlink" href="${esc(t.url)}" target="_blank" rel="
 <button class="btn danger" data-s="delete">Delete task</button>`;
   sh.scrollTop=st;
   const save2=()=>{save();};
+  sh.querySelector('#ttext').addEventListener('input',e=>{const v=e.target.value.trim();if(v){t.text=v;save2();}});
   sh.querySelector('#ttext').addEventListener('change',e=>{const v=e.target.value.trim();if(v){t.text=v;const m=v.match(URLRE);t.url=m?m[0]:null;save2();}});
   const as=sh.querySelector('#addstep');if(as)as.addEventListener('submit',e=>{e.preventDefault();const v=sh.querySelector('#stepin').value.trim();if(!v)return;t.steps.push({id:S.seq++,text:v.slice(0,200),done:false});save2();drawTask(true);});
   const tf=sh.querySelector('#tplform');if(tf)tf.addEventListener('submit',e=>{e.preventDefault();const n=sh.querySelector('#tplname').value.trim();if(!n)return;S.templates.push({id:'t'+S.seq++,name:n,steps:t.steps.map(s=>s.text)});ui.tplSave=false;save2();drawTask();toast('Template saved',n);});
@@ -475,6 +478,9 @@ ${t.url?`<a class="btn ghost btnlink" href="${esc(t.url)}" target="_blank" rel="
     else if(k==='due'){t.due=b.dataset.v||null;if(!t.due)t.time=null;save2();drawTask();}
     else if(k==='hi'){t.high=b.dataset.v==='1';save2();drawTask();}
     else if(k==='delete'){const before=snap(t);S.tasks=S.tasks.filter(x=>x.id!==t.id);save2();closeSheet();toast('Deleted',before.text,()=>restore(before));}};
+  sh.querySelectorAll('textarea.st').forEach(inp=>{inp.addEventListener('input',e=>{const i=+e.target.dataset.si,v=e.target.value.trim();if(v&&t.steps[i]){t.steps[i].text=v.slice(0,200);save2();}});
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}});
+    inp.addEventListener('blur',e=>{const i=+e.target.dataset.si;if(t.steps[i]&&!e.target.value.trim())e.target.value=t.steps[i].text;});});
   bindStepDrag(t);
   if(focusAdd)setTimeout(()=>{const x=$('#stepin');if(x)x.focus();},30);}
 function bindStepDrag(t){const box=$('#steps');if(!box)return;let d=null;
